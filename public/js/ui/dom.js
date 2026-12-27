@@ -1,0 +1,11 @@
+export const $ = s => document.querySelector(s);
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const PAW = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.8" rx="5.6" ry="4.6"/><ellipse cx="5" cy="10.6" rx="2" ry="2.6" transform="rotate(-22 5 10.6)"/><ellipse cx="9.4" cy="6.4" rx="2.1" ry="2.8"/><ellipse cx="14.6" cy="6.4" rx="2.1" ry="2.8"/><ellipse cx="19" cy="10.6" rx="2" ry="2.6" transform="rotate(22 19 10.6)"/></svg>';
+// 받침에 맞춰 조사 붙이기
+export function josa(w, pair) { const [a, b] = pair.split('/'), c = w.charCodeAt(w.length - 1); let f = false; if (c >= 0xAC00 && c <= 0xD7A3) f = (c - 0xAC00) % 28 > 0; else if (/[0-9]/.test(w.at(-1))) f = '013678'.includes(w.at(-1)); else if (/[a-z]/i.test(w.at(-1))) f = /[lmnr]/i.test(w.at(-1)); return w + (f ? a : b); }
+export const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem('jipsa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('jipsa.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('jipsa.' + k); } catch {} } };
+let tt; export function toast(m, ms = 1900) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
+export function modal(html, cls = 'sheet') { const m = $('#modal'); m.innerHTML = `<div class="${cls}">${html}</div>`; m.onclick = e => { if (e.target === m || e.target.closest('.x')) closeModal(); }; return m.firstChild; }
+export function closeModal() { const m = $('#modal'); m.innerHTML = ''; m.onclose2?.(); m.onclose2 = null; }
+export function seg(name, opts, cur) { return `<div class="seg" data-seg="${name}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${t}</button>`).join('')}</div>`; }
+export function onSeg(root, f) { root.addEventListener('click', e => { const b = e.target.closest('.seg button'); if (!b) return; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); f(b.parentNode.dataset.seg, b.dataset.v); }); }

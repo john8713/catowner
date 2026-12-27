@@ -1,0 +1,13 @@
+{
+  "name": "jipsa-goyang",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "집사가 될 고양! — 3D 보드게임 시뮬레이터",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node tests/engine.test.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
