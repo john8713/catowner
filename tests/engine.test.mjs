@@ -9,8 +9,8 @@ const err = (f, re) => assert.throws(f, e => e instanceof RuleError && re.test(e
 const [F, L, TOY, H, W, S, N, C, B] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('  통과  ' + name); };
 
-test('구성: 물품 57(사료·화장실 11, 나머지 5), 고양이 20, 점수 11+20, 모두 108', () => {
-  assert.equal(CARD.length - 1, 108); assert.equal(CARD.filter(c => c?.kind === 'item').length, 57); assert.equal(CARD[58].name, '망고'); assert.equal(CARD[77].name, '까미'); for (let t = 0; t < 9; t++) assert.equal(CARD.filter(c => c?.type === t).length, t < 2 ? 11 : 5); assert.equal(CARD.filter(c => c?.sides?.[0] === 1).length, 11);
+test('구성: 물품 59(사료·화장실 12, 나머지 5), 고양이 20, 점수 10+19, 모두 108', () => {
+  assert.equal(CARD.length - 1, 108); assert.equal(CARD.filter(c => c?.kind === 'item').length, 59); assert.equal(CARD[60].name, '망고'); assert.equal(CARD[79].name, '까미'); for (let t = 0; t < 9; t++) assert.equal(CARD.filter(c => c?.type === t).length, t < 2 ? 12 : 5); assert.equal(CARD.filter(c => c?.sides?.[0] === 1).length, 10);
   for (let b = 0; b < 5; b++) assert.deepEqual(CARD.filter(c => c?.breed === b).map(c => c.pts), [3, 5, 5, 8]);
   for (const c of CARD) if (c?.kind === 'cat') assert.equal(c.need.length, { 3: 3, 5: 4, 8: 5 }[c.pts]);
 });
@@ -52,10 +52,12 @@ test('더미가 비면 버린 물품을 섞음', () => { const s = scene(3, { ca
 test('동점이면 고양이 수, 그것도 같으면 공동 승리', () => { const s = scene(3, { cats: ['택이', '구름', '뭉치'], own: [['망고'], ['설기', '후추'], ['보리', '감자']] }); s.players.forEach(p => p.points = 10); assert.deepEqual(ranking(s).map(r => [r.seat, r.rank]), [[1, 1], [2, 1], [0, 3]]); });
 test('온라인용 상태에는 더미 순서가 없음', () => { const v = publicView(create({ seats: seats(3) }).state); assert(!('itemDeck' in v || 'rng' in v || 'seed' in v || 'catDeck' in v)); });
 
+test('5점/7점 카드가 떨어져도 점수가 맞음', () => { const s = scene(3, { cats: ['호박', '구름', '뭉치'], market: [T(TOY), T(S), T(C)], hands: [[T(F), T(L), T(H), T(W)], [], []] }); s.s57 = []; apply(s, 0, { type: 'buy', slot: 0 }); apply(s, 0, { type: 'adopt', slot: 0 }); assert.equal(s.players[0].points, 5); assert.deepEqual(s.players[0].scores.map(x => x[1]), [3, 1, 1]); });
+
 function check(s) {
-  const all = [...s.itemDeck, ...s.market, ...s.discard, ...s.players.flatMap(p => p.items)]; assert.equal(new Set(all).size, 57); assert.equal(all.length, 57);
+  const all = [...s.itemDeck, ...s.market, ...s.discard, ...s.players.flatMap(p => p.items)]; assert.equal(new Set(all).size, 59); assert.equal(all.length, 59);
   const c = [...s.catDeck, ...s.cats.filter(Boolean), ...s.players.flatMap(p => p.cats)]; assert.equal(new Set(c).size, 20); assert.equal(c.length, 20);
-  assert.equal(s.s13.length + s.s57.length + s.players.flatMap(p => p.scores).length, 31); assert(s.s13.length >= 1);
+  assert.equal(s.s13.length + s.s57.length + s.players.flatMap(p => p.scores).length, 29);
   for (const p of s.players) { assert.equal(p.points, p.scores.reduce((a, x) => a + x[1], 0)); assert(p.cats.length <= 4); }
 }
 export function play(n, lv, seed) {

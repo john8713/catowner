@@ -83,7 +83,9 @@ function adopt(s, ev, seat, slot) {
   const { pay } = payment(p.items, c.need), merge = isMerge(s, seat, cat), pts = c.pts + (merge ? MERGE_BONUS : 0);
   toDiscard(s, ev, seat, pay, 'adopt');
   s.cats[slot] = null; p.cats.push(cat); p.points += pts;
-  const cards = SCORE_FACES[pts].map(v => { const id = (v < 5 ? s.s13 : s.s57).pop(); p.scores.push([id, v]); return [id, v]; });
+  let faces = SCORE_FACES[pts];
+  if (!s.s57.length) faces = faces.flatMap(v => v === 5 ? [3, 1, 1] : v === 7 ? [3, 3, 1] : [v]);   // 5점/7점 카드가 다 떨어진 경우 거슬러 받음
+  const cards = faces.map(v => { const id = (v < 5 ? s.s13 : s.s57).pop(); p.scores.push([id, v]); return [id, v]; });
   ev.push({ e: 'adopt', seat, card: cat, slot, pts, merge, chosen: s.phase === 'select' }); ev.push({ e: 'score', seat, cards });
   const fourth = p.cats.length >= GOAL;
   if (merge && !fourth) drawTo(s, ev, seat, 1, 'merge');           // 새 고양이를 펼치기 전에 받음

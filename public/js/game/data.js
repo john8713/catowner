@@ -1,8 +1,8 @@
-// 카드 데이터 (2026-12-28 밸런스 조정: 사료·화장실 14->11, 나머지 물품 4->5, 1점/3점 카드 12->11, 전체 108장 유지)
-// 카드 번호는 물품 1~57, 고양이 58~77, 점수 78~108
-export const DECK_V = 2;             // 카드 구성이 바뀔 때마다 올림. 예전 구성의 저장 파일을 걸러냄
+// 카드 데이터 (2026-12-28 밸런스 조정: 사료·화장실 14->12, 나머지 물품 4->5, 1점/3점 12->10, 5점/7점 20->19, 전체 108장 유지)
+// 카드 번호는 물품 1~59, 고양이 60~79, 점수 80~108
+export const DECK_V = 3;             // 카드 구성이 바뀔 때마다 올림. 예전 구성의 저장 파일을 걸러냄
 export const ITEMS = [
-  { key: 'food', name: '사료', n: 11 }, { key: 'litter', name: '화장실', n: 11 },
+  { key: 'food', name: '사료', n: 12 }, { key: 'litter', name: '화장실', n: 12 },
   { key: 'toy', name: '장난감', n: 5 }, { key: 'house', name: '숨숨집', n: 5 },
   { key: 'tower', name: '캣타워', n: 5 }, { key: 'scratch', name: '스크래처', n: 5 },
   { key: 'snack', name: '간식', n: 5 }, { key: 'cushion', name: '방석', n: 5 },
@@ -20,8 +20,8 @@ const CATS = [
 export const CARD = [null];          // CARD[1..108]
 ITEMS.forEach((it, type) => { for (let i = 0; i < it.n; i++) CARD.push({ id: CARD.length, kind: 'item', type, name: it.name }); });
 CATS.forEach(([name, pts, need], i) => CARD.push({ id: CARD.length, kind: 'cat', name, pts, need, breed: i >> 2, breedName: BREEDS[i >> 2] }));
-for (let i = 0; i < 11; i++) CARD.push({ id: CARD.length, kind: 'score', sides: [1, 3] });
-for (let i = 0; i < 20; i++) CARD.push({ id: CARD.length, kind: 'score', sides: [5, 7] });
+for (let i = 0; i < 10; i++) CARD.push({ id: CARD.length, kind: 'score', sides: [1, 3] });
+for (let i = 0; i < 19; i++) CARD.push({ id: CARD.length, kind: 'score', sides: [5, 7] });
 
 export const ITEM_IDS = CARD.filter(c => c?.kind === 'item').map(c => c.id);
 export const CAT_IDS = CARD.filter(c => c?.kind === 'cat').map(c => c.id);
