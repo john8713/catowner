@@ -116,7 +116,15 @@ export class Game {
 
   // ---- 카드에 대한 반응
   zone(c) { return c.id && this.top.z ? this.top.zoneOf(c.id) : null; }
-  faceUp(c) { if (!c.id) return false; V.set(0, 1, 0).applyQuaternion(c.quat); return V.y > .5; }
+  visibleCell(c) {
+    if (!c?.id) return null;
+    const y = V.set(0, 1, 0).applyQuaternion(c.quat).y;
+    if (y > .5) return faces(c.id)[0];
+    // 점수 카드는 양쪽 모두 공개된 점수 면이다.
+    if (y < -.5 && CARD[c.id].kind === 'score') return faces(c.id)[1];
+    return null;
+  }
+  faceUp(c) { return this.visibleCell(c) != null; }
   usable(c) { if (!this.ready || !c.id) return false; const z = this.zone(c), s = this.me, p = this.phase; if (!z) return false; if (p === 'action') return z.zone === 'market' || (z.zone === 'hand' && z.seat === s); if (p === 'adopt') return z.zone === 'cats' && canAdopt(this.view, s, c.id); if (p === 'select') return c.id === this.view.sel.card; if (p === 'trim') return z.zone === 'hand' && z.seat === s; return false; }
   canDrag() { return true; }
   select(c) { if (this.sel && this.sel !== c) this.sel.liftTo = 0; this.sel = c; hud.tag(null); if (!c) this.peek(null); }
@@ -132,7 +140,13 @@ export class Game {
     const z = this.zone(c), k = CARD[c.id]; if (this.sel === c) { this.select(null); return; } this.select(c); c.liftTo = 1.2; this.peek(c); if (k.kind === 'score') return; if (k.kind === 'item') { if (this.ready && z?.zone === 'market' && this.phase === 'adopt') toast('물품은 한 차례에 한 번만 가져올 수 있어요'); return; }
     const s = this.me ?? (this.session.mine.length === 1 ? this.session.mine[0] : null); if (s == null || z.zone !== 'cats') return; const { missing } = payment(this.view.players[s].items, k.need); hud.tag({ card: c, t: this.view.players[s].cats.length >= GOAL ? '이미 네 마리를 모두 모았어요' : missing.length ? `${josa(missing.map(t => ITEMS[t].name).join(', '), '이/가')} 더 필요해요` : this.ready && this.phase === 'action' ? '물품을 가져온 뒤 입양할 수 있어요' : '필요한 물품을 모두 가지고 있어요' });
   }
-  peek(c, big) { if (!c || !c.id || !this.faceUp(c)) { hud.peek(null); return; } V.copy(c.pos).project(this.stage.camera); const f = faces(c.id), up = V.x; hud.peek(f[0], this.atlasUrl, up < -.1); this.peeked = c; }
+  peek(c) {
+    const cell = this.visibleCell(c);
+    if (cell == null) { hud.peek(null); return; }
+    V.copy(c.pos).project(this.stage.camera);
+    hud.peek(cell, this.atlasUrl, V.x < -.1);
+    this.peeked = c;
+  }
   peekHover(c) { clearTimeout(this.ph); if (this.sel) return; hud.peek(null); if (c && this.mode === 'game' && innerWidth > 900) this.ph = setTimeout(() => { if (this.input.hover === c && !this.input.drag) this.peek(c); }, 420); }
   tapProp(k) { if (k.startsWith('die') && this.rollGo) return this.rollGo(); if (k.startsWith('cat')) { snd.play('meow'); this.props.cheer(+k[3], 1); } else if (k === 'coin') { toast(this.mode === 'title' ? '시작 집사 코인' : '먼저 시작한 집사의 코인이에요'); const b = this.phys.bodies.get(k); b?.setLinvel({ x: 0, y: 150, z: 0 }, true); b?.setAngvel({ x: 17, y: 2, z: 3 }, true); } else if (k === 'yarn') { const b = this.phys.bodies.get(k); b?.setLinvel({ x: (Math.random() - .5) * 60, y: 90, z: -30 - Math.random() * 30 }, true); } }
   touchStart() { snd.unlock(); }

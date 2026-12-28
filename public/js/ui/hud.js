@@ -1,5 +1,6 @@
 // 게임 중 최소한의 화면 글자: 안내 천 라벨, 행동 버튼, 카드 옆 꼬리표, 도구 단추
 import { $, PAW, esc } from './dom.js';
+import { ATLAS_COLS, ATLAS_ROWS } from '../render/cards.js';
 import { SEAT } from '../render/table.js';
 const I = {
   home: '<svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg>',
@@ -16,6 +17,15 @@ export const hud = {
   // 카드 옆에 붙는 꼬리표
   tag(o) { const t = $('#tag'); this.anchor = o; if (!o) { t.hidden = true; return; } t.hidden = false; t.innerHTML = o.f ? `<button type="button" class="btn ${o.c || ''}">${esc(o.t)}</button>` : `<p>${esc(o.t)}</p>`; t.onclick = o.f ? () => o.f() : null; t.style.pointerEvents = o.f ? 'auto' : 'none'; },
   place(x, y, w, h) { const t = $('#tag'), r = t.offsetWidth / 2 + 8; t.style.left = Math.max(r, Math.min(w - r, x)) + 'px'; t.style.top = Math.max(t.offsetHeight + 6, Math.min(h - 6, y)) + 'px'; },
-  peek(cell, src, right) { const p = $('#peek'); if (cell == null) { p.classList.remove('on'); return; } p.style.backgroundImage = `url(${src})`; const cx = cell % 8, cy = Math.floor(cell / 8), H = 8; p.style.backgroundPosition = `${cx / 7 * 100}% ${cy / (H - 1) * 100}%`; p.classList.toggle('r', !!right); p.classList.add('on'); },
+  peek(cell, src, right) {
+    const p = $('#peek');
+    if (cell == null) { p.classList.remove('on'); return; }
+    const col = cell % ATLAS_COLS, row = Math.floor(cell / ATLAS_COLS);
+    p.style.backgroundImage = `url("${src}")`;
+    p.style.backgroundSize = `${ATLAS_COLS * 100}% ${ATLAS_ROWS * 100}%`;
+    p.style.backgroundPosition = `${100 * col / (ATLAS_COLS - 1)}% ${100 * row / (ATLAS_ROWS - 1)}%`;
+    p.classList.toggle('r', !!right);
+    p.classList.add('on');
+  },
   async shout(t, s = '', cat = 4, ms = 1300) { const d = document.createElement('div'); d.className = 'shout'; d.style.setProperty('--c', SEAT[cat].c); d.innerHTML = `<b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}`; document.body.append(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('on'))); await new Promise(r => setTimeout(r, ms)); d.classList.remove('on'); setTimeout(() => d.remove(), 260); },
 };
