@@ -41,7 +41,7 @@ export function makeStage(canvas, quality) {
 
 export function pickQuality(saved) {
   const mobile = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
-  const Q = { high: { name: 'high', shadow: 4096, dpr: 2, atlas: 'cards-v7.webp', aniso: 16 }, mid: { name: 'mid', shadow: 2048, dpr: mobile ? 2 : 1.5, atlas: mobile ? 'cards-v7-half.webp' : 'cards-v7.webp', aniso: 8 }, low: { name: 'low', shadow: 1024, dpr: 1, atlas: 'cards-v7-half.webp', aniso: 4 } };
-  try { const g = document.createElement('canvas').getContext('webgl2'); if (g && g.getParameter(g.MAX_TEXTURE_SIZE) < 5720) for (const k in Q) Q[k].atlas = 'cards-v7-half.webp'; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+  const Q = { high: { name: 'high', shadow: 4096, dpr: 2, atlas: 'cards-v8.webp', aniso: 16 }, mid: { name: 'mid', shadow: 2048, dpr: mobile ? 2 : 1.5, atlas: mobile ? 'cards-v8-half.webp' : 'cards-v8.webp', aniso: 8 }, low: { name: 'low', shadow: 1024, dpr: 1, atlas: 'cards-v8-half.webp', aniso: 4 } };
+  try { const g = document.createElement('canvas').getContext('webgl2'); if (g && g.getParameter(g.MAX_TEXTURE_SIZE) < 4096) for (const k in Q) Q[k].atlas = 'cards-v8-half.webp'; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
   return Q[saved] || (mobile ? Q.mid : Q.high);
 }

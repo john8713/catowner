@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { create, apply, actor, adoptable, handLimit, publicView, canAdopt, ranking, RuleError } from '../public/js/game/engine.js';
 import { choose } from '../public/js/game/ai.js';
-import { CARD, SETUP, SCORE_FACES } from '../public/js/game/data.js';
+import { CARD, ITEMS, SETUP, SCORE_FACES } from '../public/js/game/data.js';
 const seats = (n, lv = []) => Array.from({ length: n }, (_, i) => ({ name: 'P' + i, kind: 'ai', level: lv[i] ?? 2 }));
 const T = (type, k = 0) => CARD.filter(c => c?.kind === 'item' && c.type === type)[k].id;
 const cat = name => CARD.find(c => c?.name === name && c.kind === 'cat').id;
@@ -14,7 +14,7 @@ test('구성: 물품 59(사료·화장실 12, 나머지 5), 고양이 20, 점수
   for (let b = 0; b < 5; b++) assert.deepEqual(CARD.filter(c => c?.breed === b).map(c => c.pts), [3, 5, 5, 8]);
   for (const c of CARD) if (c?.kind === 'cat') assert.equal(c.need.length, { 3: 3, 5: 4, 8: 5 }[c.pts]);
 });
-test('카드 v7: 물품 그림 41종과 바뀐 고양이 조건', () => { assert.equal(new Set(CARD.filter(c => c?.kind === 'item').map(c => c.art)).size, 41); for (const k of ['연어맛', '참치맛', '닭고기맛', '민트색', '분홍색', '하늘색']) assert.equal(CARD.filter(c => c?.look === k).length, 4); const need = { 치토: [S, N], 고등이: [N, TOY], 두부: [N, C], 모찌: [S, C], 무늬: [B, N], 콩이: [C, B], 밤이: [C, H] }; for (const k in need) assert.deepEqual(CARD[cat(k)].need, [F, L, ...need[k]]); });
+test('물품 카드 장수와 고양이 조건', () => { assert.deepEqual(ITEMS.map(i => CARD.filter(c => c?.kind === 'item' && c.name === i.name).length), [12, 12, 5, 5, 5, 5, 5, 5, 5]); const need = { 치토: [S, N], 고등이: [N, TOY], 두부: [N, C], 모찌: [S, C], 무늬: [B, N], 콩이: [C, B], 밤이: [C, H] }; for (const k in need) assert.deepEqual(CARD[cat(k)].need, [F, L, ...need[k]]); });
 test('준비: 인원별 공개 장수와 손패 3장', () => { for (const n of [2, 3, 4, 5]) { const { state: s } = create({ seats: seats(n), seed: n }); assert.equal(s.cats.length, SETUP[n].open); assert.equal(s.market.length, SETUP[n].open); assert(s.players.every(p => p.items.length === 3)); } assert.equal(SETUP[2].hand, 10); assert.equal(SETUP[5].hand, 8); });
 
 // 상황을 직접 만들어 확인
@@ -46,7 +46,7 @@ test('간택: 사료·화장실이 있으면 다른 한 장은 모자라도 됨,
 });
 test('간택: 사료나 화장실이 없거나 두 장이 모자라면 안 됨', () => { assert.notEqual(pick([T(F, 1), T(H), T(W)], '호박').phase, 'select'); assert.notEqual(pick([T(L, 1), T(H), T(W)], '호박').phase, 'select'); assert.notEqual(pick([T(F, 1), T(L, 1)], '호박').phase, 'select'); assert.equal(pick([T(F, 1), T(L, 1)], '설기').phase, 'select'); });
 test('자기 차례 입양에는 완화가 없음', () => { const s = scene(3, { cats: ['호박', '구름', '뭉치'], market: [T(S), T(C), T(C, 1)], hands: [[T(F), T(L), T(H)], [], []] }); apply(s, 0, { type: 'buy', slot: 0 }); err(() => apply(s, 0, { type: 'adopt', slot: 0 }), /모자라요/); });
-test('10쪽: 네 번째 입양은 간택을 건너뛰고 시작 직전까지만 진행, 합사 물품 없음', () => {
+test('10쪽: 네 번째 입양은 간택을 건너뛰고 시작 직전까지만 진행, 형제 물품 없음', () => {
   const s = scene(4, { cats: ['망고', '구름', '뭉치', '단풍'], own: [[], ['호박', '설기', '후추']], next: ['보리'], market: [T(TOY), T(S), T(C), T(C, 1)], hands: [[], [T(F), T(L)], [T(F, 1), T(L, 1), T(S, 1)], []] });
   s.turn = 1; apply(s, 1, { type: 'buy', slot: 0 }); const e = apply(s, 1, { type: 'adopt', slot: 0 });
   assert.equal(s.players[1].points, 5); assert.equal(s.players[1].items.length, 0); assert(!e.some(x => x.e === 'selStart')); assert.equal(s.endBy, 1); assert.equal(s.turn, 2);

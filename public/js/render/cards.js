@@ -1,14 +1,14 @@
 // 카드 108장 + 더미용 카드를 인스턴싱 한 번으로 그림. 접촉 그림자와 선택 테두리도 여기서 담당
 import * as THREE from '../../vendor/three.js';
-import { CARD, ITEM_IDS, CAT_IDS, ITEM_ARTS } from '../game/data.js';
+import { CARD, ITEM_IDS, CAT_IDS, ITEMS } from '../game/data.js';
 import { CW, CH, CT } from './layout.js';
 
 export const POOL2 = 108 + ITEM_IDS.length;      // 0~107 실제 카드, 그다음 물품 더미, 그다음 고양이 더미
-// 그림판(9칸 x 8줄) 순서. tools/cards_atlas.py 와 같아야 함
-const A = 2 + ITEM_ARTS, S = A + CAT_IDS.length, CELL = { itemBack: 0, catBack: 1, item: k => 2 + k, cat: i => A + i, score: { 1: S, 3: S + 1, 5: S + 2, 7: S + 3 } };
+// 그림판(8칸 x 5줄) 순서. tools/cards_atlas.py 와 같아야 함
+const A = 2 + ITEMS.length, S = A + CAT_IDS.length, CELL = { itemBack: 0, catBack: 1, item: k => 2 + k, cat: i => A + i, score: { 1: S, 3: S + 1, 5: S + 2, 7: S + 3 } };
 export function faces(id) {
   const c = CARD[id];
-  if (c.kind === 'item') return [CELL.item(c.art), CELL.itemBack];
+  if (c.kind === 'item') return [CELL.item(c.type), CELL.itemBack];
   if (c.kind === 'cat') return [CELL.cat(id - CAT_IDS[0]), CELL.catBack];
   return [CELL.score[c.sides[0]], CELL.score[c.sides[1]]];
 }
@@ -40,7 +40,7 @@ export class Cards {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vC; varying float vS; varying float vFx; flat varying float vCell;')
         .replace('#include <map_fragment>', `
           float cell=floor(vCell+.5); vec2 cu=clamp(vC,vec2(.003),vec2(.997));
-          vec2 auv=vec2((mod(cell,9.)+cu.x)/9., 1.-(floor((cell+.01)/9.)+1.-cu.y)/8.);
+          vec2 auv=vec2((mod(cell,8.)+cu.x)/8., 1.-(floor(cell/8.)+1.-cu.y)/5.);
           vec4 tx=texture2D(map,auv); vec3 paper=vec3(.86,.83,.77);
           diffuseColor.rgb*=vS>1.5?paper:tx.rgb; diffuseColor.rgb*=1.+vFx;`);
     };
