@@ -52,7 +52,13 @@ export function payment(items, need) {
   for (const t of need) { const c = items.find(id => CARD[id].type === t && !pay.includes(id)); c ? pay.push(c) : missing.push(t); }
   return { pay, missing };
 }
-export const canAdopt = (s, seat, cat) => !!cat && s.players[seat].cats.length < GOAL && !payment(s.players[seat].items, CARD[cat].need).missing.length;
+// 지금 이 고양이가 간택 중인지. 간택이면 사료·화장실 외 한 장까지 모자라도 됨
+const chosen = (s, cat) => s.phase === 'select' && s.sel?.card === cat;
+export function canAdopt(s, seat, cat) {
+  if (!cat || s.players[seat].cats.length >= GOAL) return false;
+  const { missing } = payment(s.players[seat].items, CARD[cat].need); if (!missing.length) return true;
+  return chosen(s, cat) && missing.length <= RULES.selectionLack && !missing.some(t => RULES.selectionMust.includes(t));
+}
 export const isMerge = (s, seat, cat) => s.players[seat].cats.some(c => CARD[c].breed === CARD[cat].breed);
 export const gain = (s, seat, cat) => CARD[cat].pts + (isMerge(s, seat, cat) ? MERGE_BONUS : 0);
 
@@ -80,13 +86,13 @@ function toDiscard(s, ev, seat, cards, why) {
 
 function adopt(s, ev, seat, slot) {
   const cat = s.cats[slot], p = s.players[seat], c = CARD[cat];
-  const { pay } = payment(p.items, c.need), merge = isMerge(s, seat, cat), pts = c.pts + (merge ? MERGE_BONUS : 0);
+  const { pay, missing } = payment(p.items, c.need), merge = isMerge(s, seat, cat), pts = c.pts + (merge ? MERGE_BONUS : 0);
   toDiscard(s, ev, seat, pay, 'adopt');
   s.cats[slot] = null; p.cats.push(cat); p.points += pts;
   let faces = SCORE_FACES[pts];
   if (!s.s57.length) faces = faces.flatMap(v => v === 5 ? [3, 1, 1] : v === 7 ? [3, 3, 1] : [v]);   // 5점/7점 카드가 다 떨어진 경우 거슬러 받음
   const cards = faces.map(v => { const id = (v < 5 ? s.s13 : s.s57).pop(); p.scores.push([id, v]); return [id, v]; });
-  ev.push({ e: 'adopt', seat, card: cat, slot, pts, merge, chosen: s.phase === 'select' }); ev.push({ e: 'score', seat, cards });
+  ev.push({ e: 'adopt', seat, card: cat, slot, pts, merge, chosen: s.phase === 'select', lack: missing }); ev.push({ e: 'score', seat, cards });
   const fourth = p.cats.length >= GOAL;
   if (merge && !fourth) drawTo(s, ev, seat, 1, 'merge');           // 새 고양이를 펼치기 전에 받음
   if (fourth && s.endBy == null) { s.endBy = seat; ev.push({ e: 'goal', seat }); }

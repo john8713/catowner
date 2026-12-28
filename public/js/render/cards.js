@@ -1,13 +1,14 @@
 // 카드 108장 + 더미용 카드를 인스턴싱 한 번으로 그림. 접촉 그림자와 선택 테두리도 여기서 담당
 import * as THREE from '../../vendor/three.js';
-import { CARD, ITEM_IDS, CAT_IDS } from '../game/data.js';
+import { CARD, ITEM_IDS, CAT_IDS, ITEM_ARTS } from '../game/data.js';
 import { CW, CH, CT } from './layout.js';
 
 export const POOL2 = 108 + ITEM_IDS.length;      // 0~107 실제 카드, 그다음 물품 더미, 그다음 고양이 더미
-const CELL = { itemBack: 0, item: t => 1 + t, catBack: 10, cat: i => 11 + i, score: { 1: 31, 3: 32, 5: 33, 7: 34 } };
+// 그림판(8칸 x 8줄) 순서. tools/cards_atlas.py 와 같아야 함
+const A = 2 + ITEM_ARTS, S = A + CAT_IDS.length, CELL = { itemBack: 0, catBack: 1, item: k => 2 + k, cat: i => A + i, score: { 1: S, 3: S + 1, 5: S + 2, 7: S + 3 } };
 export function faces(id) {
   const c = CARD[id];
-  if (c.kind === 'item') return [CELL.item(c.type), CELL.itemBack];
+  if (c.kind === 'item') return [CELL.item(c.art), CELL.itemBack];
   if (c.kind === 'cat') return [CELL.cat(id - CAT_IDS[0]), CELL.catBack];
   return [CELL.score[c.sides[0]], CELL.score[c.sides[1]]];
 }
@@ -39,7 +40,7 @@ export class Cards {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vC; varying float vS; varying float vFx; flat varying float vCell;')
         .replace('#include <map_fragment>', `
           float cell=floor(vCell+.5); vec2 cu=clamp(vC,vec2(.003),vec2(.997));
-          vec2 auv=vec2((mod(cell,8.)+cu.x)*512./4096., 1.-(floor(cell/8.)+1.-cu.y)*715./4096.);
+          vec2 auv=vec2((mod(cell,8.)+cu.x)/8., 1.-(floor(cell/8.)+1.-cu.y)/8.);
           vec4 tx=texture2D(map,auv); vec3 paper=vec3(.86,.83,.77);
           diffuseColor.rgb*=vS>1.5?paper:tx.rgb; diffuseColor.rgb*=1.+vFx;`);
     };
@@ -58,7 +59,7 @@ export class Cards {
     this.list = []; this.byId = new Map();
     for (let i = 0; i < N; i++) {
       const c = { i, id: i < 108 ? i + 1 : null, pos: new THREE.Vector3(0, -50, 0), quat: new THREE.Quaternion(), ground: 0, lift: 0, liftTo: 0, vis: false, fx: 0, tw: null, zone: null };
-      const f = i < 108 ? faces(i + 1) : i < POOL2 ? [0, 0] : [10, 10]; this.cells.setXY(i, ...f); this.list.push(c); if (c.id) this.byId.set(c.id, c);
+      const f = i < 108 ? faces(i + 1) : i < POOL2 ? [0, 0] : [1, 1]; this.cells.setXY(i, ...f); this.list.push(c); if (c.id) this.byId.set(c.id, c);
       this.mesh.setMatrixAt(i, ZERO); this.shadow.setMatrixAt(i, ZERO);
     }
     this.poolItem = this.list.slice(108, POOL2); this.poolCat = this.list.slice(POOL2);

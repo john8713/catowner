@@ -28,8 +28,11 @@ npm test         # 규칙 검사
 ```
 `index.html` 을 더블클릭해서 여는 방식은 브라우저 보안 때문에 동작하지 않습니다.
 
+## 간택 규칙
+간택 때는 사료와 화장실만 꼭 있으면 나머지 물품은 한 장까지 모자라도 입양할 수 있습니다. 가진 필요 물품은 모두 냅니다. `public/js/game/data.js` 의 `RULES` 에서 바꿀 수 있습니다.
+
 ## 카드 구성
-물품 59장(사료·화장실 각 12, 나머지 7종 각 5), 고양이 20장, 1점/3점 10장, 5점/7점 19장. 모두 108장.
+물품 59장(사료·화장실 각 12, 나머지 7종 각 5), 고양이 20장, 1점/3점 10장, 5점/7점 19장. 모두 108장. 물품 그림은 33종이며, 그림이 달라도 이름이 같으면 같은 물품입니다.
 처음 인쇄용 파일(14·4·12)에서 밸런스를 조정한 구성이며 `public/js/game/data.js` 에서 바꿀 수 있습니다. 구성을 바꾸면 `DECK_V` 도 올려 주세요.
 
 ## 구조
@@ -45,7 +48,7 @@ npm test         # 규칙 검사
 | `server/worker.js` | Cloudflare Worker + Durable Object | 브라우저와 **같은** 규칙 엔진으로 판정 |
 
 - 규칙 숫자 바꾸기: `public/js/game/data.js` (`SETUP`, `MERGE_BONUS`, `RULES`)
-- 카드 그림 바꾸기: `python3 -I tools/cards_atlas.py <카드 PNG 폴더> public/assets`
+- 카드 그림 바꾸기: `python3 tools/cards_atlas.py <카드 108장 A4 양면 PDF> public/assets`
 - 룰북 바꾸기: `public/assets/rulebook/01.webp` ~ `12.webp`
 - 고양이 피규어 바꾸기: `public/assets/models/cats.glb` (노드 이름 `cheese`, `white`, `mackerel`, `calico`, `tuxedo`)
 
