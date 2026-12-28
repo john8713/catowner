@@ -14,7 +14,7 @@ test('구성: 물품 59(사료·화장실 12, 나머지 5), 고양이 20, 점수
   for (let b = 0; b < 5; b++) assert.deepEqual(CARD.filter(c => c?.breed === b).map(c => c.pts), [3, 5, 5, 8]);
   for (const c of CARD) if (c?.kind === 'cat') assert.equal(c.need.length, { 3: 3, 5: 4, 8: 5 }[c.pts]);
 });
-test('카드 v5: 물품 그림 33종과 바뀐 고양이 조건', () => { assert.equal(new Set(CARD.filter(c => c?.kind === 'item').map(c => c.art)).size, 33); for (const k of ['연어맛', '참치맛', '닭고기맛', '민트색', '분홍색', '하늘색']) assert.equal(CARD.filter(c => c?.look === k).length, 4); const need = { 치토: [S, N], 고등이: [N, TOY], 두부: [N, C], 모찌: [S, C], 무늬: [B, N], 콩이: [C, B], 밤이: [C, H] }; for (const k in need) assert.deepEqual(CARD[cat(k)].need, [F, L, ...need[k]]); });
+test('카드 v7: 물품 그림 41종과 바뀐 고양이 조건', () => { assert.equal(new Set(CARD.filter(c => c?.kind === 'item').map(c => c.art)).size, 41); for (const k of ['연어맛', '참치맛', '닭고기맛', '민트색', '분홍색', '하늘색']) assert.equal(CARD.filter(c => c?.look === k).length, 4); const need = { 치토: [S, N], 고등이: [N, TOY], 두부: [N, C], 모찌: [S, C], 무늬: [B, N], 콩이: [C, B], 밤이: [C, H] }; for (const k in need) assert.deepEqual(CARD[cat(k)].need, [F, L, ...need[k]]); });
 test('준비: 인원별 공개 장수와 손패 3장', () => { for (const n of [2, 3, 4, 5]) { const { state: s } = create({ seats: seats(n), seed: n }); assert.equal(s.cats.length, SETUP[n].open); assert.equal(s.market.length, SETUP[n].open); assert(s.players.every(p => p.items.length === 3)); } assert.equal(SETUP[2].hand, 10); assert.equal(SETUP[5].hand, 8); });
 
 // 상황을 직접 만들어 확인
